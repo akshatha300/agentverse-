@@ -1,0 +1,20 @@
+# Environment & Secrets
+.env
+*.env
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+
+# Database & Large Files
+*.db
+memory_engine.db
+user_memory_data/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

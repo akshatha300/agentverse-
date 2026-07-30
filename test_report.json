@@ -1,0 +1,81 @@
+{
+  "test_timestamp": "2026-07-28 15:09:45",
+  "modules": {
+    "DatabaseManager": [
+      {
+        "test_name": "SQLite & FTS5 Integrity Check",
+        "success": true,
+        "details": "Docs: 561, Chunks: 931, Entities: 911, Events: 100"
+      }
+    ],
+    "VectorStore": [
+      {
+        "test_name": "Embedding Generation & Search Check",
+        "success": true,
+        "details": "Generated embedding dimensions: 384"
+      }
+    ],
+    "EntityGraphManager": [
+      {
+        "test_name": "Entity Graph & Subgraph Retrieval",
+        "success": false,
+        "details": "'EntityGraphManager' object has no attribute 'get_entity_subgraph'"
+      }
+    ],
+    "SystemFileScanner": [
+      {
+        "test_name": "Standard User Folders Discovery",
+        "success": true,
+        "details": "Found 5 standard user directories: ['User Home', 'Desktop', 'Documents', 'Downloads', 'OneDrive']"
+      }
+    ],
+    "IngestionParsers": [
+      {
+        "test_name": "Multi-Modal Parsers Initialization",
+        "success": true,
+        "details": "Document, Audio, Chat, OCR, and TTS parsers initialized successfully"
+      }
+    ],
+    "AgentFleet": [
+      {
+        "test_name": "Agent Fleet Initialization",
+        "success": true,
+        "details": "Fleet active: Supervisor Agent, Ingestion Agent, Retrieval Agent, Graph & Timeline Agent"
+      }
+    ],
+    "IntentClassification": [
+      {
+        "test_name": "Query: 'Where is my resume file saved?...'",
+        "success": true,
+        "details": "Classified as 'locational' (Expected: 'locational')"
+      },
+      {
+        "test_name": "Query: 'When did Sarah Chen ask about ...'",
+        "success": true,
+        "details": "Classified as 'temporal' (Expected: 'temporal')"
+      },
+      {
+        "test_name": "Query: 'What is self-attention in Tran...'",
+        "success": true,
+        "details": "Classified as 'semantic' (Expected: 'semantic')"
+      },
+      {
+        "test_name": "Query: 'Summarize the architectural ov...'",
+        "success": false,
+        "details": "Classified as 'semantic' (Expected: 'synthesis')"
+      }
+    ],
+    "TTSEngine": [
+      {
+        "test_name": "Text-to-Speech Synthesis",
+        "success": true,
+        "details": "Synthesized audio byte size: 25344 bytes"
+      }
+    ]
+  },
+  "summary": {
+    "total": 11,
+    "passed": 9,
+    "failed": 2
+  }
+}
