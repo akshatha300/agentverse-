@@ -674,7 +674,7 @@ with tab_search:
             # File Cards Section
             if response.sources or response.direct_locations:
                 st.markdown("---")
-                st.markdown("#### 📂 Relevant Files & 1-Click System Openers")
+                st.markdown("#### 📂 Relevant Files")
 
                 all_file_matches = []
                 seen_files = set()
@@ -703,55 +703,34 @@ with tab_search:
                         st.toast(
                             f"⚡ Voice Auto-Opened: {all_file_matches[0]['name']}", icon="📂")
 
-                for idx, match in enumerate(all_file_matches[:10], start=1):
+                for idx, match in enumerate(all_file_matches[:6], start=1):
                     f_path = match["path"]
                     f_name = match["name"]
+                    p_obj = Path(f_path)
+                    folder_display = p_obj.parent.name if p_obj.parent else "Files"
                     badge_html = get_file_format_badge_html(f_name)
 
                     st.markdown(f"""
-                    <div class="result-card-dark" style="display:flex; align-items:center; gap:14px;">
-                        {badge_html}
-                        <div style="flex-grow:1;">
-                            <div class="result-title-dark">{f_name}</div>
-                            <div class="result-path-dark">📁 {f_path}</div>
+                    <div class="result-card-dark" style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:14px;">
+                            {badge_html}
+                            <div>
+                                <div class="result-title-dark">{f_name}</div>
+                                <div style="font-size:13px; color:#a1a1aa; margin-top:2px;">📁 {folder_display}</div>
+                            </div>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
 
-                    c1, c2 = st.columns([1.2, 1])
-                    with c1:
-                        if st.button(
-                                f"⚡ Open in System App ({f_name[:20]})", key=f"btn_open_os_{idx}_{abs(hash(f_path))}", type="primary"):
+                    c_act1, c_act2 = st.columns([1, 4])
+                    with c_act1:
+                        if st.button("↗ Open File", key=f"btn_open_clean_{idx}_{abs(hash(f_path))}", type="primary"):
                             ok, msg = open_local_file_in_os(f_path)
                             if ok:
                                 st.toast(f"✅ {msg}", icon="📂")
                             else:
                                 st.error(msg)
-                    with c2:
-                        p_obj = Path(f_path)
-                        if p_obj.exists() and p_obj.is_file():
-                            try:
-                                with open(p_obj, "rb") as f_bytes:
-                                    st.download_button(
-                                        label=f"⬇️ Download / View ({p_obj.name[:20]})",
-                                        data=f_bytes,
-                                        file_name=p_obj.name,
-                                        key=f"btn_dl_bin_{idx}_{abs(hash(f_path))}"
-                                    )
-                            except Exception:
-                                pass
-                    st.markdown(
-                        "<div style='margin-bottom: 0.8rem;'></div>",
-                        unsafe_allow_html=True)
-
-            with st.expander("🛠️ Developer Details & Scoring Insights", expanded=False):
-                st.markdown(
-                    f"**Total Sources Scored:** `{len(response.sources)}` | **Temporal Events:** `{len(response.timeline_events)}`")
-                if response.sources:
-                    for idx, src in enumerate(response.sources, start=1):
-                        st.markdown(
-                            f"**[{idx}] {src['file_name']}** (Score: `{src['score']}` | Path: `{src['file_path']}`)")
-                        st.code(src['content_snippet'], language="text")
+                    st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True)
 
 
 # ----------------------------------------------------
@@ -760,15 +739,15 @@ with tab_search:
 with tab_timeline:
     st.markdown("""
     <div style="font-size:20px; font-weight:700; color:#ffffff; margin-bottom:4px;">📅 Timeline Visualizer</div>
-    <div style="font-size:14px; color:#a1a1aa; margin-bottom:20px;">Chronological visual timeline of notes, chat messages, meetings, and events.</div>
+    <div style="font-size:14px; color:#a1a1aa; margin-bottom:20px;">Chronological timeline of your document events.</div>
     """, unsafe_allow_html=True)
 
     events = db.get_all_temporal_events(limit=100)
 
     if not events:
-        st.info("No temporal events found in the database. Auto-scan or ingest files to populate timeline.")
+        st.info("No temporal events found in the database.")
     else:
-        filter_keyword = st.text_input("Filter Timeline by keyword:", "")
+        filter_keyword = st.text_input("Filter timeline:", "", placeholder="Filter by title or file name...")
 
         filtered_events = events
         if filter_keyword.strip():
@@ -794,42 +773,29 @@ with tab_timeline:
                 evt['_clean_display_name'] = clean_name.strip()
                 unique_events.append(evt)
 
-        st.write(f"Showing **{len(unique_events)}** chronological events:")
-
         for idx, evt in enumerate(unique_events, start=1):
-            entities_str = ", ".join(
-                evt['entities_involved']) if evt['entities_involved'] else "N/A"
             file_name_display = evt.get('_clean_display_name', 'Document')
             badge_html = get_file_format_badge_html(file_name_display)
 
             st.markdown(f"""
             <div class="timeline-card-v2">
-                <div class="timeline-header-v2" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         {badge_html}
                         <div class="timeline-filename-v2">{file_name_display}</div>
                     </div>
                     <div style="font-size:13px; color:#a1a1aa;">{evt['timestamp']}</div>
                 </div>
-                <div style="font-size:14px; color:#d4d4d8; margin-bottom:12px;">{evt['description']}</div>
+                <div style="font-size:14px; color:#d4d4d8;">{evt['description']}</div>
             </div>
             """, unsafe_allow_html=True)
 
-            act_col1, act_col2 = st.columns([1.2, 4])
-            with act_col1:
-                if st.button(
-                        "↗ Open file", key=f"btn_open_tm_v2_{idx}_{abs(hash(evt['source_path']))}"):
-                    ok, msg = open_local_file_in_os(evt["source_path"])
-                    if ok:
-                        st.toast(f"✅ {msg}", icon="📂")
-                    else:
-                        st.error(msg)
-            with act_col2, st.expander("v View details", expanded=False):
-                st.markdown(f"👥 **Entities involved:** `{entities_str}`")
-                st.markdown(f"📁 **Local Path:** `{evt['source_path']}`")
-                st.markdown(
-                    f"📄 **Source Type:** `{evt['source_type'].upper()}`")
-                st.markdown(f"📌 **Event Title:** `{evt['title']}`")
+            if st.button("↗ Open File", key=f"btn_open_tm_clean_{idx}_{abs(hash(evt['source_path']))}"):
+                ok, msg = open_local_file_in_os(evt["source_path"])
+                if ok:
+                    st.toast(f"✅ {msg}", icon="📂")
+                else:
+                    st.error(msg)
 
             st.markdown("<div style='margin-bottom: 12px;'></div>", unsafe_allow_html=True)
 
@@ -839,7 +805,7 @@ with tab_timeline:
 with tab_documents:
     st.markdown("""
     <div style="font-size:20px; font-weight:700; color:#ffffff; margin-bottom:4px;">📁 Indexed Library</div>
-    <div style="font-size:14px; color:#a1a1aa; margin-bottom:20px;">All indexed documents stored in the Unified Memory Index.</div>
+    <div style="font-size:14px; color:#a1a1aa; margin-bottom:20px;">Indexed documents available in memory.</div>
     """, unsafe_allow_html=True)
 
     docs = db.get_all_documents()
@@ -855,12 +821,12 @@ with tab_documents:
                 seen_doc_names.add(d_key)
                 unique_docs.append(doc)
 
-        st.write(f"Total Unique Indexed Documents: **{len(unique_docs)}**")
         for doc in unique_docs:
             icon = get_file_icon(doc['source_type'])
-            with st.expander(f"{icon} {doc['file_name']} ({doc['source_type'].upper()}) — Ingested: {doc['created_at'][:10]}"):
-                st.markdown(f"**Doc ID:** `{doc['doc_id']}`")
-                st.markdown(f"**Local Path:** `{doc['file_path']}`")
-                st.markdown(f"**File Size:** `{doc['file_size']} bytes`")
-                st.markdown(
-                    f"**Direct Link:** [Open File](file:///{Path(doc['file_path']).as_posix()})")
+            p_obj = Path(doc['file_path'])
+            folder_name = p_obj.parent.name if p_obj.parent else "Files"
+            with st.expander(f"{icon} {doc['file_name']}"):
+                st.markdown(f"**Folder:** `{folder_name}`")
+                st.markdown(f"**Ingested:** `{doc['created_at'][:10]}`")
+                if st.button("↗ Open File", key=f"btn_open_lib_{doc['doc_id']}"):
+                    open_local_file_in_os(doc['file_path'])
